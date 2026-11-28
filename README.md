@@ -192,8 +192,6 @@ talkform/
 
 Issues and pull requests are welcome. For larger changes, please open an issue first to discuss what you'd like to change.
 
-## License
+## 👤 Author
 
-
-👤 Author
 Theo ML Tshabalala www.linkedin.com/in/motlalepula-lawrence-tshabalala-67b625168
