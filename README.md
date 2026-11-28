@@ -194,4 +194,6 @@ Issues and pull requests are welcome. For larger changes, please open an issue f
 
 ## License
 
-Add your preferred license here (for example, MIT).
+
+👤 Author
+Theo ML Tshabalala www.linkedin.com/in/motlalepula-lawrence-tshabalala-67b625168
