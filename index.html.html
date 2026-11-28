@@ -1,27 +1,4 @@
-        // Start Recording - for main voice button
-        function startRecording() {
-            isRecording = true;
-            currentFieldIndex = 0;
-            activeFieldRecording = null; // Clear any field-specific recording
-            recognition.start();
-            
-            document.getElementById('voiceBtn').classList.add('recording');
-            document.getElementById('recordingIndicator').classList.remove('hidden');
-            
-            if (currentForm.fields.length > 0) {
-                speak(`Please say the ${currentForm.fields[0].name}`);
-            }
-        }
-
-        // Stop Recording - for main voice button
-        function stopRecording() {
-            isRecording = false;
-            activeFieldRecording = null;
-            if (recognition) recognition.stop();
-            
-            document.getElementById('voiceBtn').classList.remove('recording');
-            document.getElementById('recordingIndicator').classList.add('hidden');
-        }<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -572,29 +549,27 @@
         .field-mic-btn {
             width: 40px;
             height: 40px;
-            border-radius: 50%;
-            background: var(--gradient-dark);
-            color: var(--surface);
-            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--accent);
+            border: none;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: all 0.2s ease;
             font-size: 18px;
-            box-shadow: var(--shadow-sm);
             flex-shrink: 0;
+            padding: 0;
         }
 
         .field-mic-btn:hover {
             transform: scale(1.1);
-            box-shadow: var(--shadow-md);
+            color: var(--primary);
         }
 
         .field-mic-btn.recording {
             animation: pulse 1s infinite;
-            background: linear-gradient(135deg, #DC2626, #991B1B);
-            border-color: #DC2626;
+            color: #DC2626;
         }
 
         .field-input-group {
@@ -615,6 +590,236 @@
             font-size: 13px;
             margin-top: 8px;
             animation: pulse 2s infinite;
+        }
+
+        /* Chatbot Styles */
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-dark);
+            color: var(--surface);
+            border: 2px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            height: 600px;
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            display: none;
+            flex-direction: column;
+            z-index: 998;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-header {
+            background: var(--gradient-dark);
+            color: var(--surface);
+            padding: 20px;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-title {
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chatbot-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0;
+            font-size: 18px;
+        }
+
+        .chatbot-close:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1.1);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--background);
+        }
+
+        .chat-message {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .chat-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 14px;
+            line-height: 1.5;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chat-message.user .message-content {
+            background: var(--gradient-dark);
+            color: var(--surface);
+            border-color: transparent;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 0 0 16px 16px;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--background);
+        }
+
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gradient-dark);
+            color: var(--surface);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0;
+            font-size: 18px;
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .soundwave-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1em;
+            height: 1em;
+        }
+
+        .soundwave-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .voice-button .soundwave-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .field-mic-btn .soundwave-icon {
+            width: 24px;
+            height: 24px;
         }
 
         @media (max-width: 768px) {
@@ -639,6 +844,21 @@
             .export-options {
                 flex-direction: column;
             }
+
+            .chatbot-container {
+                width: 100%;
+                height: 100%;
+                bottom: 0;
+                right: 0;
+                left: 0;
+                border-radius: 0;
+                max-width: none;
+            }
+
+            .chatbot-toggle {
+                bottom: 20px;
+                right: 20px;
+            }
         }
     </style>
 </head>
@@ -646,7 +866,18 @@
     <div class="container">
         <div class="app-header">
             <div class="logo">
-                <div class="logo-icon">🎤</div>
+                <div class="logo-icon">
+                    <span class="soundwave-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="2" y="7" width="2" height="10" rx="0.5"/>
+                            <rect x="6" y="4" width="2" height="16" rx="0.5"/>
+                            <rect x="10" y="9" width="2" height="6" rx="0.5"/>
+                            <rect x="14" y="2" width="2" height="20" rx="0.5"/>
+                            <rect x="18" y="6" width="2" height="12" rx="0.5"/>
+                            <rect x="22" y="10" width="2" height="4" rx="0.5"/>
+                        </svg>
+                    </span>
+                </div>
                 <span>TalkForm</span>
             </div>
             <div class="header-buttons">
@@ -670,7 +901,8 @@
             </div>
             <button id="loginBtn" style="width: 100%;">Login</button>
             <p style="margin-top: 20px; text-align: center; color: #666;">
-                Admin: admin/admin123 | User: user/user123
+                Admin: admin/admin123<br>
+                Users: user/user123, john/john123, mary/mary123
             </p>
         </div>
 
@@ -747,16 +979,45 @@
             <h2 id="formTitle" style="margin-bottom: 30px;"></h2>
             
             <div id="recordingIndicator" class="recording-indicator hidden">
-                🎤 Recording... Speak clearly to fill the form
+                <span class="soundwave-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="2" y="7" width="2" height="10" rx="0.5"/>
+                        <rect x="6" y="4" width="2" height="16" rx="0.5"/>
+                        <rect x="10" y="9" width="2" height="6" rx="0.5"/>
+                        <rect x="14" y="2" width="2" height="20" rx="0.5"/>
+                        <rect x="18" y="6" width="2" height="12" rx="0.5"/>
+                        <rect x="22" y="10" width="2" height="4" rx="0.5"/>
+                    </svg>
+                </span>
+                Recording... Speak clearly to fill the form
             </div>
 
             <div style="text-align: center; margin-bottom: 20px;">
                 <p style="color: var(--text-secondary); margin-bottom: 10px; font-size: 14px;">
-                    🎤 Fill entire form at once with main button<br>
+                    <span class="soundwave-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="2" y="7" width="2" height="10" rx="0.5"/>
+                            <rect x="6" y="4" width="2" height="16" rx="0.5"/>
+                            <rect x="10" y="9" width="2" height="6" rx="0.5"/>
+                            <rect x="14" y="2" width="2" height="20" rx="0.5"/>
+                            <rect x="18" y="6" width="2" height="12" rx="0.5"/>
+                            <rect x="22" y="10" width="2" height="4" rx="0.5"/>
+                        </svg>
+                    </span>
+                    Fill entire form at once with main button<br>
                     or use individual field mics for specific fields
                 </p>
                 <div class="voice-button" id="voiceBtn">
-                    🎤
+                    <span class="soundwave-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="2" y="7" width="2" height="10" rx="0.5"/>
+                            <rect x="6" y="4" width="2" height="16" rx="0.5"/>
+                            <rect x="10" y="9" width="2" height="6" rx="0.5"/>
+                            <rect x="14" y="2" width="2" height="20" rx="0.5"/>
+                            <rect x="18" y="6" width="2" height="12" rx="0.5"/>
+                            <rect x="22" y="10" width="2" height="4" rx="0.5"/>
+                        </svg>
+                    </span>
                 </div>
             </div>
 
@@ -766,6 +1027,39 @@
                 <button id="submitFormBtn">Submit Form</button>
                 <button id="exportBtn" class="secondary">Export as PDF</button>
                 <button id="backBtn" class="secondary">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chatbot-toggle" id="chatbotToggle" onclick="toggleChatbot()" title="AI Assistant" style="display: none;">
+        💬
+    </div>
+
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                🤖 Moralo
+            </div>
+            <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+        </div>
+        
+        <div class="chatbot-messages" id="chatMessages">
+            <!-- Messages will be added here dynamically -->
+        </div>
+
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Ask me about forms or issues..." 
+                    onkeypress="handleChatKeyPress(event)"
+                >
+                <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()">
+                    ➤
+                </button>
             </div>
         </div>
     </div>
@@ -805,6 +1099,14 @@
         let recognition = null;
         let currentFieldIndex = 0;
         let activeFieldRecording = null; // Track which field is being recorded
+        
+        // Chatbot State
+        let isChatOpen = false;
+        let chatHistory = [];
+
+        // API Keys (In production, these should be secured on the server)
+        const HF_API_KEY = 'YOUR_HUGGING_FACE_API_KEY_HERE';
+        const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE';
 
         // Theme Management Functions
         function initTheme() {
@@ -834,6 +1136,279 @@
             }
         }
 
+        // Chatbot Functions
+        function toggleChatbot() {
+            isChatOpen = !isChatOpen;
+            const container = document.getElementById('chatbotContainer');
+            container.style.display = isChatOpen ? 'flex' : 'none';
+            
+            if (isChatOpen && chatHistory.length === 0) {
+                addChatMessage('bot', getWelcomeMessage());
+            }
+        }
+
+        function getWelcomeMessage() {
+            if (currentUser?.role === 'admin') {
+                return "Hello Admin! I'm Moralo, your AI assistant. I can help you analyze all form submissions, search for specific data, or provide insights about your forms. What would you like to know?";
+            } else {
+                return "Hello! I'm Moralo, your AI assistant. I can help you find solutions to common problems from our knowledge base. What issue are you experiencing?";
+            }
+        }
+
+        function addChatMessage(sender, message) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = sender === 'user' ? '👤' : '🤖';
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.textContent = message;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // Store in history
+            chatHistory.push({ sender, message });
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message bot';
+            typingDiv.id = 'typingIndicator';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = '🤖';
+            
+            const typing = document.createElement('div');
+            typing.className = 'typing-indicator message-content';
+            typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(typing);
+            
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendChatMessage();
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('chatSendBtn');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addChatMessage('user', message);
+            input.value = '';
+            
+            // Disable input while processing
+            input.disabled = true;
+            sendBtn.disabled = true;
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                // Get relevant data based on user role
+                const contextData = prepareContextData(message);
+                
+                // Call AI API
+                const response = await callAIAPI(message, contextData);
+                
+                // Remove typing indicator and add response
+                removeTypingIndicator();
+                addChatMessage('bot', response);
+                
+            } catch (error) {
+                console.error('Chat error:', error);
+                removeTypingIndicator();
+                addChatMessage('bot', 'Sorry, I encountered an error. Please try again.');
+            } finally {
+                // Re-enable input
+                input.disabled = false;
+                sendBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        function prepareContextData(query) {
+            const submissions = JSON.parse(localStorage.getItem('submissions') || '[]');
+            
+            // For admin users, provide full data
+            if (currentUser?.role === 'admin') {
+                return {
+                    role: 'admin',
+                    forms: forms,
+                    submissions: submissions,
+                    query: query
+                };
+            }
+            
+            // For regular users, extract only problems and solutions
+            const problemSolutionData = [];
+            
+            // Define fields that contain problems and solutions
+            const problemFields = [
+                'Problem Description', 'Defects Found', 'Defects Identified', 
+                'Work Performed', 'Additional Notes', 'Comments',
+                'Hazard 1 Description', 'Hazard 1 Control Measure',
+                'Hazard 2 Description', 'Hazard 2 Control Measure',
+                'Hazard 3 Description', 'Hazard 3 Control Measure',
+                'Work Type', 'Parts Used', 'Additional Comments'
+            ];
+            
+            submissions.forEach(submission => {
+                const extractedData = {};
+                let hasRelevantData = false;
+                
+                for (const [key, value] of Object.entries(submission.data)) {
+                    if (problemFields.some(field => key.includes(field)) && value) {
+                        extractedData[key] = value;
+                        hasRelevantData = true;
+                    }
+                }
+                
+                if (hasRelevantData) {
+                    problemSolutionData.push({
+                        formType: submission.formName,
+                        data: extractedData
+                    });
+                }
+            });
+            
+            return {
+                role: 'user',
+                problemSolutions: problemSolutionData,
+                query: query
+            };
+        }
+
+        async function callAIAPI(userMessage, contextData) {
+            // Prepare the prompt based on user role
+            let systemPrompt = '';
+            let contextInfo = '';
+            
+            if (contextData.role === 'admin') {
+                systemPrompt = `You are Moralo, an AI assistant for TalkForm, a voice-powered forms application. 
+                You have admin access and can provide information about all forms and submissions.
+                Be helpful, accurate, and provide specific details when asked.`;
+                
+                contextInfo = `Available forms: ${JSON.stringify(contextData.forms.map(f => ({
+                    name: f.name,
+                    description: f.description,
+                    fields: f.fields.length
+                })))}
+                
+                Total submissions: ${contextData.submissions.length}
+                
+                Recent submissions data: ${JSON.stringify(contextData.submissions.slice(-10))}`;
+            } else {
+                systemPrompt = `You are Moralo, an AI assistant for TalkForm. 
+                You help users find solutions to problems based on anonymized historical data.
+                You cannot access personal information, only problems and their solutions.
+                Be helpful and focus on providing practical solutions.`;
+                
+                contextInfo = `Available knowledge base (anonymized problems and solutions):
+                ${JSON.stringify(contextData.problemSolutions)}`;
+            }
+            
+            const fullPrompt = `${systemPrompt}
+
+Context:
+${contextInfo}
+
+User question: ${userMessage}
+
+Please provide a helpful response based on the available data.`;
+
+            try {
+                // Using Hugging Face API for text generation
+                const response = await fetch('https://api-inference.huggingface.co/models/microsoft/Phi-3-mini-4k-instruct', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${HF_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        inputs: fullPrompt,
+                        parameters: {
+                            max_new_tokens: 250,
+                            temperature: 0.7,
+                            top_p: 0.95,
+                            do_sample: true
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+
+                const data = await response.json();
+                
+                // Extract the generated text
+                if (data && data[0] && data[0].generated_text) {
+                    // Remove the prompt from the response
+                    const generatedText = data[0].generated_text;
+                    const responseStart = generatedText.indexOf('Please provide a helpful response');
+                    if (responseStart !== -1) {
+                        const cleanResponse = generatedText.substring(responseStart + 'Please provide a helpful response based on the available data.'.length).trim();
+                        return cleanResponse || "I'm sorry, I couldn't generate a proper response. Please try rephrasing your question.";
+                    }
+                    return generatedText.split('\n\n').pop() || "I'm sorry, I couldn't generate a proper response. Please try rephrasing your question.";
+                }
+                
+                return "I'm sorry, I couldn't process your request. Please try again.";
+                
+            } catch (error) {
+                console.error('AI API Error:', error);
+                
+                // Fallback to simple rule-based responses
+                if (contextData.role === 'admin') {
+                    if (userMessage.toLowerCase().includes('how many')) {
+                        return `Based on the data, there are ${contextData.forms.length} forms and ${contextData.submissions.length} total submissions in the system.`;
+                    } else if (userMessage.toLowerCase().includes('recent')) {
+                        return `The most recent submissions are from these forms: ${contextData.submissions.slice(-5).map(s => s.formName).join(', ')}.`;
+                    }
+                } else {
+                    if (userMessage.toLowerCase().includes('problem') || userMessage.toLowerCase().includes('issue')) {
+                        const relevantProblems = contextData.problemSolutions
+                            .filter(ps => Object.keys(ps.data).length > 0)
+                            .slice(0, 3);
+                        
+                        if (relevantProblems.length > 0) {
+                            return `Based on our knowledge base, here are some common issues and solutions:\n\n${relevantProblems.map(ps => 
+                                `Form type: ${ps.formType}\n${Object.entries(ps.data).map(([k,v]) => `${k}: ${v}`).join('\n')}`
+                            ).join('\n\n')}`;
+                        }
+                    }
+                }
+                
+                return "I'm having trouble accessing the AI service. Please try again later or contact support.";
+            }
+        }
+
         // Initialize Speech Recognition
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -841,11 +1416,33 @@
             recognition.continuous = true;
             recognition.interimResults = true;
             recognition.lang = 'en-US';
+            
             recognition.onresult = handleSpeechResult;
+            
             recognition.onerror = (event) => {
                 console.error('Speech recognition error:', event.error);
+                if (event.error === 'not-allowed') {
+                    alert('Microphone access denied. Please allow microphone access to use voice input.');
+                } else if (event.error === 'no-speech') {
+                    console.log('No speech detected');
+                }
+                stopFieldRecording();
                 stopRecording();
             };
+            
+            recognition.onend = () => {
+                console.log('Speech recognition ended');
+                if (isRecording) {
+                    // Restart if still supposed to be recording
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.log('Failed to restart recognition');
+                    }
+                }
+            };
+        } else {
+            console.warn('Speech recognition not supported in this browser');
         }
 
         // Initialize with sample forms
@@ -1074,6 +1671,47 @@
             localStorage.setItem('talkformForms', JSON.stringify(forms));
         }
 
+        // Start Recording - for main voice button
+        function startRecording() {
+            isRecording = true;
+            currentFieldIndex = 0;
+            activeFieldRecording = null; // Clear any field-specific recording
+            
+            document.getElementById('voiceBtn').classList.add('recording');
+            document.getElementById('recordingIndicator').classList.remove('hidden');
+            
+            try {
+                recognition.start();
+                console.log('Speech recognition started for full form');
+                
+                if (currentForm.fields.length > 0) {
+                    speak(`Please say the ${currentForm.fields[0].name}`);
+                }
+            } catch (error) {
+                console.error('Failed to start speech recognition:', error);
+                if (error.message.includes('already started')) {
+                    // If already running, stop and restart
+                    recognition.stop();
+                    setTimeout(() => {
+                        recognition.start();
+                    }, 100);
+                } else {
+                    alert('Unable to start voice recording. Please check your microphone permissions.');
+                    stopRecording();
+                }
+            }
+        }
+
+        // Stop Recording - for main voice button
+        function stopRecording() {
+            isRecording = false;
+            activeFieldRecording = null;
+            if (recognition) recognition.stop();
+            
+            document.getElementById('voiceBtn').classList.remove('recording');
+            document.getElementById('recordingIndicator').classList.add('hidden');
+        }
+
         // Login function
         function login() {
             const username = document.getElementById('username').value;
@@ -1085,8 +1723,14 @@
             } else if (username === 'user' && password === 'user123') {
                 currentUser = { username: 'user', role: 'user' };
                 showUserDashboard();
+            } else if (username === 'john' && password === 'john123') {
+                currentUser = { username: 'john', role: 'user' };
+                showUserDashboard();
+            } else if (username === 'mary' && password === 'mary123') {
+                currentUser = { username: 'mary', role: 'user' };
+                showUserDashboard();
             } else {
-                alert('Invalid credentials. Try admin/admin123 or user/user123');
+                alert('Invalid credentials. Try admin/admin123, user/user123, john/john123, or mary/mary123');
             }
         }
 
@@ -1095,6 +1739,7 @@
             hideAllViews();
             document.getElementById('adminDashboard').classList.remove('hidden');
             document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('chatbotToggle').style.display = 'flex'; // Show chatbot
             loadFromStorage();
             updateAdminDashboard();
         }
@@ -1104,6 +1749,7 @@
             hideAllViews();
             document.getElementById('userDashboard').classList.remove('hidden');
             document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('chatbotToggle').style.display = 'flex'; // Show chatbot
             loadFromStorage();
             updateUserDashboard();
         }
@@ -1264,6 +1910,9 @@
             document.getElementById('formFillView').classList.remove('hidden');
             document.getElementById('formTitle').textContent = currentForm.name;
             
+            // Ensure chatbot is visible when in form view
+            document.getElementById('chatbotToggle').style.display = 'flex';
+            
             renderFormFields();
         }
 
@@ -1312,7 +1961,16 @@
                             ${inputHTML}
                         </div>
                         <button class="field-mic-btn" id="mic-${index}" onclick="toggleFieldRecording(${index})" title="Click to record for this field">
-                            🎤
+                            <span class="soundwave-icon">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="2" y="7" width="2" height="10" rx="0.5"/>
+                                    <rect x="6" y="4" width="2" height="16" rx="0.5"/>
+                                    <rect x="10" y="9" width="2" height="6" rx="0.5"/>
+                                    <rect x="14" y="2" width="2" height="20" rx="0.5"/>
+                                    <rect x="18" y="6" width="2" height="12" rx="0.5"/>
+                                    <rect x="22" y="10" width="2" height="4" rx="0.5"/>
+                                </svg>
+                            </span>
                         </button>
                     </div>
                     <div id="field-recording-${index}" class="field-recording-indicator hidden">
@@ -1362,16 +2020,35 @@
             
             // Update UI
             micBtn.classList.add('recording');
-            micBtn.innerHTML = '⏹️';
+            micBtn.innerHTML = `<span class="soundwave-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="10" y="6" width="4" height="12" rx="1"/>
+                </svg>
+            </span>`;
             if (indicator) {
                 indicator.classList.remove('hidden');
             }
             
             // Start recognition
-            recognition.start();
-            
-            // Announce field
-            speak(`Please say the ${field.name}`);
+            try {
+                recognition.start();
+                console.log('Speech recognition started for field:', field.name);
+                
+                // Announce field
+                speak(`Please say the ${field.name}`);
+            } catch (error) {
+                console.error('Failed to start speech recognition:', error);
+                if (error.message.includes('already started')) {
+                    // If already running, stop and restart
+                    recognition.stop();
+                    setTimeout(() => {
+                        recognition.start();
+                    }, 100);
+                } else {
+                    alert('Unable to start voice recording. Please check your microphone permissions.');
+                    stopFieldRecording();
+                }
+            }
         }
 
         // Stop recording for a specific field
@@ -1385,7 +2062,16 @@
                 
                 if (micBtn) {
                     micBtn.classList.remove('recording');
-                    micBtn.innerHTML = '🎤';
+                    micBtn.innerHTML = `<span class="soundwave-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="2" y="7" width="2" height="10" rx="0.5"/>
+                            <rect x="6" y="4" width="2" height="16" rx="0.5"/>
+                            <rect x="10" y="9" width="2" height="6" rx="0.5"/>
+                            <rect x="14" y="2" width="2" height="20" rx="0.5"/>
+                            <rect x="18" y="6" width="2" height="12" rx="0.5"/>
+                            <rect x="22" y="10" width="2" height="4" rx="0.5"/>
+                        </svg>
+                    </span>`;
                 }
                 if (indicator) {
                     indicator.classList.add('hidden');
@@ -1398,9 +2084,22 @@
 
         // Handle Speech Result - Modified to handle both full form and individual field recording
         function handleSpeechResult(event) {
-            const transcript = Array.from(event.results)
-                .map(result => result[0].transcript)
-                .join('');
+            let finalTranscript = '';
+            let interimTranscript = '';
+            
+            // Process all results
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                } else {
+                    interimTranscript = transcript;
+                }
+            }
+            
+            const currentTranscript = finalTranscript || interimTranscript;
+            
+            if (!currentTranscript) return;
 
             // If recording for a specific field
             if (activeFieldRecording !== null) {
@@ -1409,42 +2108,56 @@
                 // Update the field value based on type
                 if (field.type === 'checkbox') {
                     // For checkbox, check for affirmative words
-                    const isChecked = /yes|true|check|checked|agree|accept|confirmed|ok|okay/i.test(transcript);
+                    const isChecked = /yes|true|check|checked|agree|accept|confirmed|ok|okay|correct|affirmative/i.test(currentTranscript);
                     document.getElementById(`field-${activeFieldRecording}`).checked = isChecked;
                     formData[field.name] = isChecked;
                     document.getElementById(`value-${activeFieldRecording}`).textContent = isChecked ? 'Yes' : 'No';
                 } else {
                     // For other field types
-                    formData[field.name] = transcript;
+                    formData[field.name] = currentTranscript;
                     const fieldEl = document.getElementById(`field-${activeFieldRecording}`);
                     if (fieldEl) {
-                        fieldEl.value = transcript;
+                        fieldEl.value = currentTranscript;
                     }
-                    document.getElementById(`value-${activeFieldRecording}`).textContent = transcript;
+                    document.getElementById(`value-${activeFieldRecording}`).textContent = currentTranscript;
                 }
                 
-                // Auto-stop after getting substantial input
-                if (transcript.length > 0) {
+                // Auto-stop after getting final result
+                if (finalTranscript && finalTranscript.length > 0) {
                     setTimeout(() => {
                         speak('Got it!');
                         stopFieldRecording();
-                    }, 1500);
+                    }, 1000);
                 }
             } 
             // Original full-form recording mode
             else if (currentFieldIndex < currentForm.fields.length) {
                 const field = currentForm.fields[currentFieldIndex];
                 
-                formData[field.name] = transcript;
-                document.getElementById(`field-${currentFieldIndex}`).value = transcript;
-                document.getElementById(`value-${currentFieldIndex}`).textContent = transcript;
-                
-                currentFieldIndex++;
-                if (currentFieldIndex < currentForm.fields.length) {
-                    speak(`Got it. Now please say the ${currentForm.fields[currentFieldIndex].name}`);
+                if (field.type === 'checkbox') {
+                    // For checkbox fields in full form mode
+                    const isChecked = /yes|true|check|checked|agree|accept|confirmed|ok|okay|correct|affirmative/i.test(currentTranscript);
+                    document.getElementById(`field-${currentFieldIndex}`).checked = isChecked;
+                    formData[field.name] = isChecked;
+                    document.getElementById(`value-${currentFieldIndex}`).textContent = isChecked ? 'Yes' : 'No';
                 } else {
-                    speak('Form complete. You can review and submit.');
-                    stopRecording();
+                    // For text fields
+                    formData[field.name] = currentTranscript;
+                    document.getElementById(`field-${currentFieldIndex}`).value = currentTranscript;
+                    document.getElementById(`value-${currentFieldIndex}`).textContent = currentTranscript;
+                }
+                
+                // Move to next field if we have a final result
+                if (finalTranscript) {
+                    currentFieldIndex++;
+                    if (currentFieldIndex < currentForm.fields.length) {
+                        setTimeout(() => {
+                            speak(`Got it. Now please say the ${currentForm.fields[currentFieldIndex].name}`);
+                        }, 500);
+                    } else {
+                        speak('Form complete. You can review and submit.');
+                        stopRecording();
+                    }
                 }
             }
         }
@@ -1489,6 +2202,7 @@
             submissions.push({
                 formId: currentForm.id,
                 formName: currentForm.name,
+                userId: currentUser ? currentUser.username : 'anonymous',
                 data: formData,
                 timestamp: new Date().toISOString()
             });
@@ -1535,6 +2249,12 @@
             hideAllViews();
             document.getElementById('loginView').classList.remove('hidden');
             document.getElementById('logoutBtn').classList.add('hidden');
+            
+            // Hide chatbot
+            document.getElementById('chatbotToggle').style.display = 'none';
+            document.getElementById('chatbotContainer').style.display = 'none';
+            isChatOpen = false;
+            chatHistory = [];
         });
 
         document.getElementById('createFormBtn').addEventListener('click', showCreateForm);
@@ -1826,29 +2546,6 @@
             alert('Submissions exported successfully!');
         }
 
-        // Update Submit Form to include user ID
-        function submitForm() {
-            for (let field of currentForm.fields) {
-                if (field.required && !formData[field.name]) {
-                    alert(`Please fill the required field: ${field.name}`);
-                    return;
-                }
-            }
-
-            const submissions = JSON.parse(localStorage.getItem('submissions') || '[]');
-            submissions.push({
-                formId: currentForm.id,
-                formName: currentForm.name,
-                userId: currentUser ? currentUser.username : 'anonymous',
-                data: formData,
-                timestamp: new Date().toISOString()
-            });
-            localStorage.setItem('submissions', JSON.stringify(submissions));
-
-            alert('Form submitted successfully!');
-            showUserDashboard();
-        }
-
         // Make new functions globally accessible
         window.handleAdminSearch = handleAdminSearch;
         window.handleUserSearch = handleUserSearch;
@@ -1857,6 +2554,16 @@
         window.filterAdminSubmissions = filterAdminSubmissions;
         window.viewSubmission = viewSubmission;
         window.exportAllSubmissions = exportAllSubmissions;
+        window.toggleChatbot = toggleChatbot;
+        window.sendChatMessage = sendChatMessage;
+        window.handleChatKeyPress = handleChatKeyPress;
+        window.toggleFieldRecording = toggleFieldRecording;
+        window.removeField = removeField;
+        window.editForm = editForm;
+        window.deleteForm = deleteForm;
+        window.toggleTheme = toggleTheme;
+        window.openForm = openForm;
+        window.updateFieldValue = updateFieldValue;
 
         // Initialize app
         window.addEventListener('DOMContentLoaded', () => {
@@ -1871,6 +2578,8 @@
                 } else {
                     showUserDashboard();
                 }
+                // Show chatbot for logged-in users
+                document.getElementById('chatbotToggle').style.display = 'flex';
             }
         });
 
@@ -1894,7 +2603,7 @@
             }
         });
 
-        console.log('TalkForm MVP initialized successfully!');
+        console.log('TalkForm MVP with AI Chatbot initialized successfully!');
     </script>
 </body>
 </html>
